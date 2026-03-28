@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام Carb Cycling | آية سعيد - برنامج غذائي مخصص</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .profile {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .cycle-days {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px;
+        }
+
+        .day-card {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f0f0f0;
+        }
+
+        .day-card.active {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .day-card.low {
+            border-right: 4px solid #4caf50;
+        }
+
+        .day-card.high {
+            border-right: 4px solid #ff9800;
+        }
+
+        .meal-content {
+            padding: 20px;
+        }
+
+        .meal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .meal-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .meal-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .meal-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .meal-header h3 {
+            margin: 0;
+        }
+
+        .meal-body {
+            padding: 20px;
+        }
+
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .food-name {
+            font-weight: 500;
+        }
+
+        .food-details {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .nutrition-summary {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nutrition-item {
+            text-align: center;
+        }
+
+        .nutrition-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .tips-section {
+            background: #fff3e0;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 20px;
+            border-right: 4px solid #ff9800;
+        }
+
+        .water-tracker {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .water-btn {
+            background: white;
+            color: #2196f3;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .cycle-days {
+                flex-direction: column;
+            }
+            .day-card {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 نظام Carb Cycling</h1>
+            <div class="profile">
+                <strong>آية سعيد</strong> | 26 سنة | 163 سم | 68.3 كجم<br>
+                🎯 الهدف: إنقاص 6.7 كجم دهون | معدل حرق: 1394 سعرة/يوم
+            </div>
+        </header>
+
+        <div class="stats-summary">
+            <div class="stat-item">
+                <div class="stat-label">الوزن الحالي</div>
+                <div class="stat-number">68.3 كجم</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">الدهون الحالية</div>
+                <div class="stat-number">20.9 كجم</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">نسبة الدهون</div>
+                <div class="stat-number">30.5%</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">الوزن المستهدف</div>
+                <div class="stat-number">61.6 كجم</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">دهون مستهدفة للحرق</div>
+                <div class="stat-number">-6.7 كجم</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">مؤشر كتلة الجسم BMI</div>
+                <div class="stat-number">25.7 (وزن زائد)</div>
+            </div>
+        </div>
+
+        <div class="cycle-days" id="cycleDays">
+            <div class="day-card low" onclick="showDay(0)">
+                <div>📅 اليوم 1</div>
+                <div style="font-size: 1.2rem; font-weight: bold;">🥗 Low Carb</div>
+                <div style="font-size: 0.8rem;">~100g كارب</div>
+            </div>
+            <div class="day-card low" onclick="showDay(1)">
+                <div>📅 اليوم 2</div>
+                <div style="font-size: 1.2rem; font-weight: bold;">🥗 Low Carb</div>
+                <div style="font-size: 0.8rem;">~100g كارب</div>
+            </div>
+            <div class="day-card high" onclick="showDay(2)">
+                <div>📅 اليوم 3</div>
+                <div style="font-size: 1.2rem; font-weight: bold;">🍚 High Carb</div>
+                <div style="font-size: 0.8rem;">~200g كارب</div>
+            </div>
+            <div class="day-card low" onclick="showDay(3)">
+                <div>📅 اليوم 4</div>
+                <div style="font-size: 1.2rem; font-weight: bold;">🥗 Low Carb</div>
+                <div style="font-size: 0.8rem;">~100g كارب</div>
+            </div>
+            <div class="day-card low" onclick="showDay(4)">
+                <div>📅 اليوم 5</div>
+                <div style="font-size: 1.2rem; font-weight: bold;">🥗 Low Carb</div>
+                <div style="font-size: 0.8rem;">~100g كارب</div>
+            </div>
+            <div class="day-card high" onclick="showDay(5)">
+                <div>📅 اليوم 6</div>
+                <div style="font-size: 1.2rem; font-weight: bold;">🍚 High Carb</div>
+                <div style="font-size: 0.8rem;">~200g كارب</div>
+            </div>
+            <div class="day-card low" onclick="showDay(6)">
+                <div>📅 اليوم 7</div>
+                <div style="font-size: 1.2rem; font-weight: bold;">🥗 Low Carb</div>
+                <div style="font-size: 0.8rem;">~100g كارب</div>
+            </div>
+        </div>
+
+        <div class="meal-content" id="mealContent">
+            <!-- المحتوى هيتم تعبئته بالجافاسكربت -->
+        </div>
+
+        <div class="tips-section">
+            <h3>💡 نصائح خاصة لنتيجة أفضل حسب تحليل الجسم</h3>
+            <ul style="margin-right: 20px;">
+                <li>🔥 نسبة الدهون 30.5% - محتاجة تركيز على حرق الدهون مع الحفاظ على العضلات</li>
+                <li>💪 كتلة العضلات 22.1 كجم - محتاجة تحافظي عليها أو تزيديها شوية</li>
+                <li>⚖️ محيط الخصر للورك 0.93 - ده أعلى من الطبيعي، الكارب سايكل هيساعد في تقليل دهون البطن</li>
+                <li>🥩 مستوى الدهون الحشوية 8 - محتاج يتقل لـ 5 أو أقل، الكارب سايكل ممتاز لدهون البطن</li>
+                <li>🏃‍♀️ مارسي رياضة 3-4 مرات أسبوعياً، ويفضل أيام الـ High Carb قبل التمرين</li>
+                <li>💧 اشربي 2.5-3 لتر مياه يومياً عشان تساعدي الجسم على حرق الدهون</li>
+            </ul>
+        </div>
+
+        <div class="water-tracker">
+            <h3>💧 تتبع شرب المياه</h3>
+            <div style="font-size: 2.5rem; margin: 10px 0;">
+                <span id="waterCount">0</span> / 10 أكواب
+            </div>
+            <button class="water-btn" onclick="addWater()">+ كوب مياه (250 مل)</button>
+            <button class="water-btn" onclick="resetWater()">🔄 إعادة تعيين</button>
+        </div>
+    </div>
+
+    <script>
+        let currentDay = 0;
+        let waterCount = 0;
+
+        const mealPlans = {
+            low: {
+                name: "🥗 يوم Low Carb (حرق الدهون)",
+                calories: 1450,
+                protein: 110,
+                carbs: 100,
+                fat: 55,
+                meals: [
+                    {
+                        name: "🍳 الفطور (7:00-8:00)",
+                        items: [
+                            { name: "بيض كامل", qty: "2 حبة", protein: 12, carbs: 1, fat: 10 },
+                            { name: "بياض بيض", qty: "3 حبات", protein: 10, carbs: 1, fat: 0 },
+                            { name: "كوسة مشوية", qty: "كوب", protein: 2, carbs: 4, fat: 0 },
+                            { name: "زيت زيتون", qty: "ملعقة صغيرة", protein: 0, carbs: 0, fat: 5 }
+                        ]
+                    },
+                    {
+                        name: "🥗 سناك 1 (10:00-11:00)",
+                        items: [
+                            { name: "زبادي بلدي", qty: "170 جرام", protein: 12, carbs: 8, fat: 5 },
+                            { name: "خيار", qty: "حبة", protein: 1, carbs: 4, fat: 0 }
+                        ]
+                    },
+                    {
+                        name: "🍗 الغداء (1:00-2:00)",
+                        items: [
+                            { name: "صدر دجاج مشوي", qty: "150 جرام", protein: 35, carbs: 0, fat: 4 },
+                            { name: "أرز قرنبيط", qty: "كوب", protein: 2, carbs: 8, fat: 0 },
+                            { name: "سلطة خضراء كبيرة", qty: "طبق", protein: 2, carbs: 10, fat: 0 },
+                            { name: "زيت زيتون", qty: "ملعقة", protein: 0, carbs: 0, fat: 14 }
+                        ]
+                    },
+                    {
+                        name: "🥜 سناك 2 (4:00-5:00)",
+                        items: [
+                            { name: "لوز ني", qty: "20 جرام", protein: 4, carbs: 2, fat: 12 },
+                            { name: "تفاحة", qty: "حبة", protein: 0, carbs: 15, fat: 0 }
+                        ]
+                    },
+                    {
+                        name: "🐟 العشاء (7:00-8:00)",
+                        items: [
+                            { name: "سمك مشوي أو تونة", qty: "150 جرام", protein: 30, carbs: 0, fat: 8 },
+                            { name: "خضار مشوية", qty: "كوب", protein: 2, carbs: 12, fat: 0 },
+                            { name: "أفوكادو", qty: "نصف", protein: 1, carbs: 4, fat: 15 }
+                        ]
+                    }
+                ]
+            },
+            high: {
+                name: "🍚 يوم High Carb (شحن الطاقة)",
+                calories: 1750,
+                protein: 110,
+                carbs: 200,
+                fat: 50,
+                meals: [
+                    {
+                        name: "🍳 الفطور (7:00-8:00)",
+                        items: [
+                            { name: "شوفان بالحليب", qty: "50 جرام شوفان + 200مل حليب", protein: 12, carbs: 45, fat: 6 },
+                            { name: "موزة", qty: "1 حبة", protein: 1, carbs: 27, fat: 0 },
+                            { name: "عسل أبيض", qty: "ملعقة", protein: 0, carbs: 15, fat: 0 },
+                            { name: "بيض كامل", qty: "حبة", protein: 6, carbs: 1, fat: 5 }
+                        ]
+                    },
+                    {
+                        name: "🥗 سناك 1 (10:00-11:00)",
+                        items: [
+                            { name: "تمر", qty: "3 حبات", protein: 1, carbs: 18, fat: 0 },
+                            { name: "زبادي بلدي", qty: "170 جرام", protein: 12, carbs: 8, fat: 5 }
+                        ]
+                    },
+                    {
+                        name: "🍗 الغداء (1:00-2:00)",
+                        items: [
+                            { name: "صدر دجاج مشوي", qty: "150 جرام", protein: 35, carbs: 0, fat: 4 },
+                            { name: "أرز بني أو بسمتي", qty: "كوب (180 جرام)", protein: 4, carbs: 45, fat: 1 },
+                            { name: "حمص", qty: "3 ملاعق", protein: 4, carbs: 12, fat: 4 },
+                            { name: "سلطة خضراء", qty: "طبق", protein: 2, carbs: 10, fat: 0 }
+                        ]
+                    },
+                    {
+                        name: "🥜 سناك 2 (4:00-5:00) - قبل التمرين",
+                        items: [
+                            { name: "خبز أسمر", qty: "شريحة", protein: 3, carbs: 15, fat: 1 },
+                            { name: "جبنة قريش", qty: "100 جرام", protein: 11, carbs: 4, fat: 2 },
+                            { name: "بطاطا حلوة", qty: "متوسطة", protein: 2, carbs: 24, fat: 0 }
+                        ]
+                    },
+                    {
+                        name: "🐟 العشاء (7:00-8:00)",
+                        items: [
+                            { name: "تونة أو دجاج", qty: "120 جرام", protein: 25, carbs: 0, fat: 5 },
+                            { name: "خبز أسمر", qty: "شريحة", protein: 3, carbs: 15, fat: 1 },
+                            { name: "أفوكادو", qty: "نصف", protein: 1, carbs: 4, fat: 15 }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        function calculateTotalNutrition(meals) {
+            let totals = { protein: 0, carbs: 0, fat: 0, calories: 0 };
+            meals.forEach(meal => {
+                meal.items.forEach(item => {
+                    totals.protein += item.protein;
+                    totals.carbs += item.carbs;
+                    totals.fat += item.fat;
+                    totals.calories += (item.protein * 4) + (item.carbs * 4) + (item.fat * 9);
+                });
+            });
+            return totals;
+        }
+
+        function showDay(dayIndex) {
+            currentDay = dayIndex;
+            
+            // تحديث الشكل النشط للأيام
+            const dayCards = document.querySelectorAll('.day-card');
+            dayCards.forEach((card, index) => {
+                if (index === dayIndex) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+
+            // تحديد نوع اليوم (Low أو High)
+            const isHighDay = (dayIndex === 2 || dayIndex === 5); // يوم 3 ويوم 6 في الأسبوع High
+            const plan = isHighDay ? mealPlans.high : mealPlans.low;
+            const dayType = isHighDay ? "High Carb (شحن الطاقة)" : "Low Carb (حرق الدهون)";
+
+            // بناء المحتوى
+            let mealsHTML = `
+                <div style="background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 20px; border-radius: 20px; margin-bottom: 20px;">
+                    <h2 style="margin: 0;">📅 اليوم ${dayIndex + 1} - ${dayType}</h2>
+                    <p style="margin: 10px 0 0 0;">إجمالي السعرات: ${plan.calories} سعرة | بروتين: ${plan.protein}g | كارب: ${plan.carbs}g | دهون: ${plan.fat}g</p>
+                </div>
+                <div class="meal-grid">
+            `;
+
+            plan.meals.forEach((meal, idx) => {
+                const mealTotals = calculateTotalNutrition([meal]);
+                mealsHTML += `
+                    <div class="meal-card">
+                        <div class="meal-header">
+                            <h3>${meal.name}</h3>
+                        </div>
+                        <div class="meal-body">
+                `;
+                
+                meal.items.forEach(item => {
+                    mealsHTML += `
+                        <div class="food-item">
+                            <div>
+                                <div class="food-name">${item.name}</div>
+                                <div class="food-details">${item.qty}</div>
+                            </div>
+                            <div style="font-size: 0.8rem; color: #666;">
+                                P:${item.protein}g C:${item.carbs}g F:${item.fat}g
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                mealsHTML += `
+                            <div class="nutrition-summary">
+                                <div class="nutrition-item">🥩 بروتين: ${mealTotals.protein}g</div>
+                                <div class="nutrition-item">🍚 كارب: ${mealTotals.carbs}g</div>
+                                <div class="nutrition-item">🥑 دهون: ${mealTotals.fat}g</div>
+                                <div class="nutrition-item">🔥 سعرات: ${Math.round(mealTotals.calories)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            mealsHTML += `</div>`;
+            
+            // إضافة نصائح اليوم
+            if (isHighDay) {
+                mealsHTML += `
+                    <div class="tips-section" style="background: #e8f5e9; margin-top: 20px;">
+                        <h3>⚡ نصائح ليوم High Carb</h3>
+                        <ul>
+                            <li>هذا اليوم مناسب لممارسة التمارين القوية (أوزان أو تمارين مقاومة)</li>
+                            <li>تأكدي من شرب كمية كافية من المياه عشان الكارب يخزن في العضلات مش دهون</li>
+                            <li>وجبة البطاطا الحلوة قبل التمرين رائعة للطاقة</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                mealsHTML += `
+                    <div class="tips-section" style="background: #fff3e0; margin-top: 20px;">
+                        <h3>🔥 نصائح ليوم Low Carb</h3>
+                        <ul>
+                            <li>هذا اليوم مثالي لحرق الدهون المخزنة</li>
+                            <li>ممكن تمارسي cardio خفيف أو مشي</li>
+                            <li>ركزي على الخضروات الورقية عشان تعطي شعور بالشبع</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('mealContent').innerHTML = mealsHTML;
+        }
+
+        function addWater() {
+            if (waterCount < 10) {
+                waterCount++;
+                document.getElementById('waterCount').textContent = waterCount;
+                if (waterCount === 10) {
+                    alert('🎉 ممتاز! أكملتي احتياجك اليومي من المياه (2.5 لتر)');
+                }
+            } else {
+                alert('👏 كفاية مياه النهاردة! خلصتي الـ 10 أكواب');
+            }
+        }
+
+        function resetWater() {
+            waterCount = 0;
+            document.getElementById('waterCount').textContent = waterCount;
+        }
+
+        // عرض اليوم الأول عند التحميل
+        showDay(0);
+    </script>
+</body>
+</html>
